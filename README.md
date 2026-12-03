@@ -1,46 +1,87 @@
-# NOVA TikTok Box — Fabric 1.21.4
+# NOVA TikTok Box
 
-TikFinity Events API ile Minecraft Java 1.21.4 Fabric dünyasında çalışan üç katmanlı etkileşim kutusu.
+Minecraft Java **1.21.4** için Fabric modu. Üç katmanlı cam kutu alanı oluşturur, katman bloklarını yönetir ve TikFinity'nin yerel Events WebSocket akışından gelen takip/hediye olaylarını tanımlı görsel eylemlere bağlar.
+
+> Bu README, depodaki mevcut kaynak kodunu esas alır. TikOyun ile birebir komut uyumluluğu henüz bu kaynakta bulunmuyor: mevcut komut kökü `/novabox`. TikOyun'un gerçek komut listesi/kodları sağlanmadan komut adlarının aynı olduğu iddia edilmez.
 
 ## Gereksinimler
 - Minecraft Java 1.21.4
-- Fabric Loader 0.16.10+
-- Fabric API 0.119.2+1.21.4
 - Java 21
-- TikFinity Desktop aynı bilgisayarda açık olmalı. Varsayılan WebSocket: `ws://127.0.0.1:21213/`.
+- Fabric Loader 0.16.10 veya üzeri
+- Fabric API 0.119.2+1.21.4
+- TikFinity Desktop (TikTok olayları kullanılacaksa)
+
+## Derleme
+
+GitHub Actions, Java 21 ve Gradle 8.12.1 ile derleme yapar:
+
+```bash
+gradle build
+```
+
+Başarılı derlemede mod JAR dosyası `build/libs/` klasöründe oluşur. Minecraft'a kurulacak dosya normal mod JAR'ıdır.
 
 ## Kurulum
-1. Mod JAR dosyasını Fabric sunucusunun/istemcisinin `mods` klasörüne koy.
-2. Fabric API de kurulu olsun.
-3. Minecraft'ı aç ve OP yetkisiyle `/novabox create 9 9` komutunu çalıştır.
-4. TikFinity Desktop'ı aynı bilgisayarda aç. Mod otomatik olarak yerel Events API'ye bağlanmayı dener.
-5. TikFinity'den gelen olayları bağlamak için `/novabox bind follow rainbow` veya `/novabox bind gift:Rose burst` kullan.
+1. Derlenen mod JAR'ını Minecraft profilinin veya sunucunun `mods` klasörüne kopyalayın.
+2. Fabric Loader ve Fabric API kurulu olsun.
+3. Minecraft'ı başlatın.
+4. OP/yetkili hesapla `/novabox create 9 9` komutunu çalıştırın.
+5. TikFinity Desktop aynı makinede çalışıyorsa mod varsayılan olarak `ws://127.0.0.1:21213/` adresine bağlanmayı dener.
 
-## Komutlar
-- `/novabox create <genişlik> <yükseklik>` — kutuyu kurar (3–32 genişlik, 5–32 yükseklik).
-- `/novabox layer <1-3> <blok>` — katman bloğunu seçer. Varsayılan: slime, gold, diamond.
-- `/novabox wall <blok>`, `floor <blok>`, `ceiling <blok>` — dış yapıyı değiştirir.
-- `/novabox fill`, `clear`, `delete`, `reset`, `status`.
-- `/novabox autoreplace` — kutu içindeki yerleştirmeleri o yüksekliğin katman bloğuna çevirir.
-- `/novabox bind <olay> <eylem>` — TikFinity olay eşlemesi.
-- `/novabox connect`, `disconnect`, `leaderboard`.
-- `/novabox burst`, `sparkburst`, `rainbow`, `jail`, `tp` (görsel efektler; patlayıcı mekanik içermez).
+## Mevcut komutlar
 
-## TikFinity eşlemeleri
+Komutların tamamı kaynak kodda permission level 2 (OP) gerektirir.
+
+| Komut | Açıklama |
+|---|---|
+| `/novabox create <genişlik> <yükseklik>` | Bulunulan konumda kutu oluşturur. Genişlik 3–32, yükseklik 5–32. |
+| `/novabox layer <1-3> <blok>` | İlgili iç katmanın bloğunu değiştirir. |
+| `/novabox wall <blok>` | Duvar bloğunu değiştirir. |
+| `/novabox floor <blok>` | Taban bloğunu değiştirir. |
+| `/novabox ceiling <blok>` | Tavan bloğunu değiştirir. |
+| `/novabox fill` | Kutuyu seçili katmanlarla yeniden kurar. |
+| `/novabox clear` | Kutu alanındaki blokları temizler, kutu kaydını tutar. |
+| `/novabox stop` | `clear` ile aynı işlemi yapar. |
+| `/novabox delete` | Kutuyu temizler ve kutu kaydını siler. |
+| `/novabox reset` | Slime/altın/elmas varsayılan katmanlarını geri yükler. |
+| `/novabox status` | Kutu ve TikFinity bağlantı durumunu gösterir. |
+| `/novabox autoreplace` | Otomatik katman blok yenilemeyi açar/kapatır. |
+| `/novabox glass` | Birinci katmanı cama çevirir. |
+| `/novabox wood` | Birinci katmanı meşe tahtasına çevirir. |
+| `/novabox rock` | Birinci katmanı taşa çevirir. |
+| `/novabox bind <olay> <eylem>` | TikFinity olayını desteklenen bir eyleme bağlar. |
+| `/novabox connect` | TikFinity bağlantısını etkinleştirip bağlanmayı dener. |
+| `/novabox disconnect` | TikFinity bağlantısını kapatır. |
+| `/novabox leaderboard` | Bellekte tutulan takipçi ve hediye gönderen listesini gösterir. |
+| `/novabox burst` | Görsel parçacık efekti çalıştırır. |
+| `/novabox sparkburst` | Daha yoğun görsel parçacık efekti çalıştırır. |
+| `/novabox rainbow` | Katmanları kırmızı/sarı/mavi yün yapar. |
+| `/novabox jail` | Kutunun merkezine en yakın oyuncunun çevresinde cam kafes oluşturur. |
+| `/novabox tp` | Oyuncuyu kutunun içine ışınlar. |
+| `/novabox help` | Komut özetini gösterir. |
+
+## TikFinity olay eşlemesi
+
 Desteklenen eylemler: `layer1`, `layer2`, `layer3`, `fill`, `reset`, `prison`, `burst`, `sparkburst`, `rainbow`.
 
-Örnek:
-```
+Örnekler:
+
+```text
 /novabox bind follow rainbow
-/novabox bind gift:Rose tnt
-/novabox bind gift:Galaxy sparkburst
+/novabox bind gift:rose sparkburst
 /novabox bind share layer1
 ```
 
-Ayarlar `config/nova-tiktok-box.json` dosyasında saklanır. Olay eşlemeleri `bindings` alanında tutulur.
+Hediye eşlemesi `gift:<hediye-adı>` biçimindedir. Eşleme anahtarları küçük harfe çevrilir. Mod varsayılan olarak TikFinity WebSocket Events API adresi `ws://127.0.0.1:21213/` üzerinden gelen `event` ve `data` JSON alanlarını dinler.
 
-## Notlar
-- TikFinity'nin yerel WebSocket Events API'si `event` ve `data` JSON alanlarıyla olay yayınlar. Mod `follow` ve `gift` olaylarını işler; hediye adına özel eşleme `gift:<GiftName>` biçimindedir.
-- Takipçi/hediye tablosu bu sürümde sunucu belleğinde tutulur; sunucu yeniden başlatıldığında sıfırlanır.
-- Efektler görsel parçacıklarla sınırlıdır; patlayıcı veya yıkıcı oyun mekaniği içermez.
-- TikFinity olay payload alanları uygulama sürümüne göre değişebileceğinden, tüm hediyeler için gerçek canlı test yapılmalıdır.
+Ayarlar `config/nova-tiktok-box.json` dosyasına kaydedilir. Olay eşlemeleri `bindings` alanında tutulur.
+
+## Mevcut sınırlamalar
+- Takipçi/hediye sayaçları sunucu belleğinde tutulur; sunucu yeniden başlatıldığında sıfırlanır.
+- Mevcut `burst` ve `sparkburst` eylemleri parçacık/görsel efekt üretir; TNT oluşturmaz veya patlatmaz.
+- Hapishane eylemi mevcut kodda süreli değildir; cam kafes oluşturur.
+- Üst bilgi ekranları, videodaki tam oyun akışı, hediye başına özel TNT modelleri ve TikOyun komutlarıyla birebir uyumluluk henüz mevcut kaynak kodda uygulanmış değildir.
+- TikFinity payload alanları sürüme göre değişebilir; canlı yayın üzerinde takip ve farklı hediye türleriyle test edilmelidir.
+
+## Depo temizliği
+Derlemeye dahil olmayan referans video depodan kaldırılmıştır. Derleme için gerekli Gradle dosyaları, Fabric metadata ve Java kaynak kodu korunur.
