@@ -1,48 +1,46 @@
 # NOVA TikTok Box — Fabric 1.21.4
 
-Minecraft Java 1.21.4 için Fabric modudur. TikFinity'deki Minecraft komut eylemlerinden tetiklenebilecek `/novabox` komutlarını sağlar.
+TikFinity Events API ile Minecraft Java 1.21.4 Fabric dünyasında çalışan üç katmanlı etkileşim kutusu.
 
-## Build
-
-- Java 21
-- Minecraft 1.21.4
+## Gereksinimler
+- Minecraft Java 1.21.4
 - Fabric Loader 0.16.10+
 - Fabric API 0.119.2+1.21.4
-- Gradle 8.12.1
+- Java 21
+- TikFinity Desktop aynı bilgisayarda açık olmalı. Varsayılan WebSocket: `ws://127.0.0.1:21213/`.
 
-GitHub Actions, her `main` push işleminde mod JAR'ını derlemeyi dener. Başarılı derlemenin dosyası Actions > ilgili workflow run > Artifacts altında `NOVA-TIKTOK-BOX-1.21.4` adıyla çıkar.
+## Kurulum
+1. Mod JAR dosyasını Fabric sunucusunun/istemcisinin `mods` klasörüne koy.
+2. Fabric API de kurulu olsun.
+3. Minecraft'ı aç ve OP yetkisiyle `/novabox create 9 9` komutunu çalıştır.
+4. TikFinity Desktop'ı aynı bilgisayarda aç. Mod otomatik olarak yerel Events API'ye bağlanmayı dener.
+5. TikFinity'den gelen olayları bağlamak için `/novabox bind follow rainbow` veya `/novabox bind gift:Rose tnt` kullan.
 
 ## Komutlar
+- `/novabox create <genişlik> <yükseklik>` — kutuyu kurar (3–32 genişlik, 5–32 yükseklik).
+- `/novabox layer <1-3> <blok>` — katman bloğunu seçer. Varsayılan: slime, gold, diamond.
+- `/novabox wall <blok>`, `floor <blok>`, `ceiling <blok>` — dış yapıyı değiştirir.
+- `/novabox fill`, `clear`, `delete`, `reset`, `status`.
+- `/novabox autoreplace` — kutu içindeki yerleştirmeleri o yüksekliğin katman bloğuna çevirir.
+- `/novabox bind <olay> <eylem>` — TikFinity olay eşlemesi.
+- `/novabox connect`, `disconnect`, `leaderboard`.
+- `/novabox tnt`, `supertnt`, `weaktnt`, `faketnt`, `lightning`, `rainbow`, `jail`, `tp`.
 
-Komutlar sunucuda operatör yetkisi ister.
+## TikFinity eşlemeleri
+Desteklenen eylemler: `layer1`, `layer2`, `layer3`, `fill`, `reset`, `prison`, `tnt`, `supertnt`, `weaktnt`, `faketnt`, `lightning`, `rainbow`.
 
-| Komut | İşlev |
-|---|---|
-| `/novabox create <genişlik> <yükseklik>` | Oyuncunun önünde cam kabuklu, üç iç katmanlı kutu oluşturur. Genişlik 3–64, yükseklik 5–64. |
-| `/novabox layer <1-3> <blok>` | Seçilen katmanı verilen blokla tamamen doldurur. |
-| `/novabox fill` | Kutunun tamamını mevcut üç katman ayarıyla yeniden doldurur. |
-| `/novabox fillblock <1-3> <blok>` | Katman bloğunu değiştirir. |
-| `/novabox glass`, `wood`, `rock` | Birinci katmanı cam, meşe tahta veya taş yapar. |
-| `/novabox clear` | Kutu alanını temizler. |
-| `/novabox delete` | Kutu alanını temizler ve aktif kutu kaydını kaldırır. |
-| `/novabox reset` | Üç katmanı slime, altın ve elmas bloklarına döndürür. |
-| `/novabox status` | Kutu ve katman durumunu gösterir. |
-| `/novabox autoreplace` | Otomatik yenileme anahtarını açıp kapatır. |
-| `/novabox tp` | Oyuncuyu kutunun içine ışınlar. |
-| `/novabox jail` | Oyuncunun çevresinde cam kafes oluşturur. |
-| `/novabox tnt`, `weaktnt`, `supertnt` | Oyuncunun önünde normal TNT varlığı çağırır. Bu ilk sürümde güç seviyeleri farklı değildir. |
-| `/novabox faketnt` | Patlamayan TNT bloğu yerleştirir. |
-| `/novabox lightning` | Yıldırım çağırır. |
-| `/novabox fireworks` | Havai fişek çağırır. |
-| `/novabox timer <saniye>` | İstenen süreyi onaylar; oyun içi geri sayım bu ilk sürümde henüz uygulanmadı. |
-| `/novabox stop` | Kutu alanını temizler. |
+Örnek:
+```
+/novabox bind follow rainbow
+/novabox bind gift:Rose tnt
+/novabox bind gift:Galaxy supertnt
+/novabox bind share layer1
+```
 
-## TikFinity bağlantısı
+Ayarlar `config/nova-tiktok-box.json` dosyasında saklanır. Olay eşlemeleri `bindings` alanında tutulur.
 
-TikFinity'de her hediye/etkinlik için Minecraft komut eylemi oluşturup ilgili `/novabox ...` komutunu bağlayabilirsin. Bu komutlar sunucuya yetkili bir Minecraft komut bağlantısı üzerinden gönderilmelidir.
-
-RCON kullanıyorsan RCON'u internete açık bırakma; güçlü parola kullan ve erişimi güvenilir yerel ağla sınırla. RCON parolasını GitHub'a, bu depoya veya TikFinity dışa aktarma dosyasına herkese açık biçimde ekleme.
-
-## Önemli geliştirme notu
-
-Bu commit, kutu/katman komutlarının ilk kaynak kodu sürümüdür. Katmanlar üç yatay bölgeye ayrılır ve her bölge kendi seçili bloğuyla doldurulur. TikFinity'nin şifreli `.tfc` profil dosyasının iç yapısı doğrulanmadığı için mevcut profil dosyası değiştirilmemiştir; bu mod JAR'ı ile TikFinity profil dışa aktarımı farklı dosyalardır. Takipçi sıralaması, hediye puan tablosu, gerçek zamanlı TikFinity WebSocket dinleyicisi, animasyonlu gökkuşağı ve tam geri sayım sonraki geliştirme adımlarıdır.
+## Notlar
+- TikFinity'nin yerel WebSocket Events API'si `event` ve `data` JSON alanlarıyla olay yayınlar. Mod `follow` ve `gift` olaylarını işler; hediye adına özel eşleme `gift:<GiftName>` biçimindedir.
+- Takipçi/hediye tablosu bu sürümde sunucu belleğinde tutulur; sunucu yeniden başlatıldığında sıfırlanır.
+- TNT ve diğer oyun efektleri Minecraft dünyasında gerçek oyun etkileri oluşturabilir. Önce test dünyasında dene.
+- TikFinity olay payload alanları uygulama sürümüne göre değişebileceğinden, tüm hediyeler için gerçek canlı test yapılmalıdır.
