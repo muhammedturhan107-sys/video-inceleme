@@ -143,7 +143,7 @@ public final class NovaTikTokBox implements ModInitializer {
             for (int x = 1; x < box.width - 1; x++) {
                 for (int z = 1; z < box.width - 1; z++) {
                     world.setBlockState(new BlockPos(box.minX + x, box.minY + y, box.minZ + z),
-                            box.layers[layer], World setBlockStateFlags.NOTIFY_ALL);
+                            box.layers[layer], Block.NOTIFY_ALL);
                 }
             }
         }
@@ -165,7 +165,7 @@ public final class NovaTikTokBox implements ModInitializer {
             for (int y = 0; y < box.height; y++) {
                 for (int z = 0; z < box.width; z++) {
                     world.setBlockState(new BlockPos(box.minX + x, box.minY + y, box.minZ + z),
-                            Blocks.AIR.getDefaultState(), World setBlockStateFlags.NOTIFY_ALL);
+                            Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL);
                 }
             }
         }
@@ -224,7 +224,7 @@ public final class NovaTikTokBox implements ModInitializer {
     private static int fakeTnt(ServerCommandSource source) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
         ServerPlayerEntity player = source.getPlayerOrThrow();
         BlockPos p = player.getBlockPos().offset(player.getHorizontalFacing(), 2);
-        source.getWorld().setBlockState(p, Blocks.TNT.getDefaultState(), World setBlockStateFlags.NOTIFY_ALL);
+        source.getWorld().setBlockState(p, Blocks.TNT.getDefaultState(), Block.NOTIFY_ALL);
         source.sendFeedback(() -> Text.literal("Sahte TNT bloğu yerleştirildi; otomatik patlatılmaz."), true);
         return 1;
     }
@@ -247,7 +247,7 @@ public final class NovaTikTokBox implements ModInitializer {
             for (int y = 0; y <= 3; y++) {
                 for (int z = -1; z <= 1; z++) {
                     if (Math.abs(x) == 1 || Math.abs(z) == 1 || y == 3) {
-                        source.getWorld().setBlockState(p.add(x, y, z), Blocks.GLASS.getDefaultState(), World setBlockStateFlags.NOTIFY_ALL);
+                        source.getWorld().setBlockState(p.add(x, y, z), Blocks.GLASS.getDefaultState(), Block.NOTIFY_ALL);
                     }
                 }
             }
