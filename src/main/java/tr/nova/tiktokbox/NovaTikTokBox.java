@@ -347,7 +347,7 @@ public final class NovaTikTokBox implements ModInitializer {
         if (box == null) return noBox(source);
         ServerPlayerEntity player = source.getPlayerOrThrow();
         player.teleport(source.getWorld(), box.minX + box.width / 2.0 + 0.5, box.minY + 1.0,
-                box.minZ + box.width / 2.0 + 0.5, Set.of(), player.getYaw(), player.getPitch());
+                box.minZ + box.width / 2.0 + 0.5, Set.of(), player.getYaw(), player.getPitch(), false);
         return 1;
     }
 
