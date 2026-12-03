@@ -445,11 +445,12 @@ public final class NovaTikTokBox implements ModInitializer {
             if (action == null) return;
             String finalSender = sender;
             String finalEvent = event;
+            String finalAction = action;
             for (ServerWorld world : server.getWorlds()) {
                 BoxData box = BOXES.get(key(world));
                 if (box != null) {
-                    applyAction(world, box, action, finalSender);
-                    world.getPlayers().forEach(p -> p.sendMessage(Text.literal("§d[TikTok] §f" + finalSender + " §7→ " + finalEvent + " §8(" + action + ")"), false));
+                    applyAction(world, box, finalAction, finalSender);
+                    world.getPlayers().forEach(p -> p.sendMessage(Text.literal("§d[TikTok] §f" + finalSender + " §7→ " + finalEvent + " §8(" + finalAction + ")"), false));
                 }
             }
         } catch (Exception ignored) {
