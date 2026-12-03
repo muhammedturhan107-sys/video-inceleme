@@ -51,10 +51,10 @@ public class NovaTikTokBox implements ModInitializer {
             if (layer < 0) return ActionResult.PASS;
             BlockState chosen = BOX.layers[layer];
             if (chosen == null) return ActionResult.PASS;
-            if (!chosen.getBlock().canPlaceAt(chosen, world, target)) return ActionResult.PASS;
+            if (!chosen.canPlaceAt(world, target)) return ActionResult.PASS;
             if (!world.getBlockState(target).isReplaceable()) return ActionResult.PASS;
             if (!world.isClient) {
-                world.setBlockState(target, chosen, World.NO_REDRAW);
+                world.setBlockState(target, chosen, 3);
                 world.playSound(null, target, chosen.getSoundGroup().getPlaceSound(), net.minecraft.sound.SoundCategory.BLOCKS, 0.8f, 1.0f);
                 sp.sendMessage(Text.literal("Katman " + (layer + 1) + " • " + Registries.BLOCK.getId(chosen.getBlock())), true);
             }
