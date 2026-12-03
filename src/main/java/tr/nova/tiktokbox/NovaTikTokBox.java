@@ -13,7 +13,6 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.command.argument.BlockStateArgumentType;
-import net.minecraft.entity.TntEntity;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.command.CommandManager;
 import net.minecraft.server.command.ServerCommandSource;
@@ -106,11 +105,8 @@ public final class NovaTikTokBox implements ModInitializer {
             root.then(CommandManager.literal("connect").executes(ctx -> connectCommand(ctx.getSource())));
             root.then(CommandManager.literal("disconnect").executes(ctx -> disconnectCommand(ctx.getSource())));
             root.then(CommandManager.literal("leaderboard").executes(ctx -> leaderboard(ctx.getSource())));
-            root.then(CommandManager.literal("tnt").executes(ctx -> runAction(ctx.getSource(), "tnt", "Komut")));
-            root.then(CommandManager.literal("supertnt").executes(ctx -> runAction(ctx.getSource(), "supertnt", "Komut")));
-            root.then(CommandManager.literal("weaktnt").executes(ctx -> runAction(ctx.getSource(), "weaktnt", "Komut")));
-            root.then(CommandManager.literal("faketnt").executes(ctx -> runAction(ctx.getSource(), "faketnt", "Komut")));
-            root.then(CommandManager.literal("lightning").executes(ctx -> runAction(ctx.getSource(), "lightning", "Komut")));
+            root.then(CommandManager.literal("burst").executes(ctx -> runAction(ctx.getSource(), "burst", "Komut")));
+            root.then(CommandManager.literal("sparkburst").executes(ctx -> runAction(ctx.getSource(), "sparkburst", "Komut")));
             root.then(CommandManager.literal("rainbow").executes(ctx -> runAction(ctx.getSource(), "rainbow", "Komut")));
             root.then(CommandManager.literal("jail").executes(ctx -> runAction(ctx.getSource(), "prison", "Komut")));
             root.then(CommandManager.literal("tp").executes(ctx -> teleportToBox(ctx.getSource())));
@@ -256,7 +252,7 @@ public final class NovaTikTokBox implements ModInitializer {
     }
 
     private static int bind(ServerCommandSource source, String event, String action) {
-        Set<String> allowed = Set.of("layer1", "layer2", "layer3", "fill", "reset", "prison", "tnt", "supertnt", "weaktnt", "faketnt", "lightning", "rainbow");
+        Set<String> allowed = Set.of("layer1", "layer2", "layer3", "fill", "reset", "prison", "burst", "sparkburst", "rainbow");
         if (!allowed.contains(action.toLowerCase())) {
             source.sendError(Text.literal("Geçersiz eylem. İzin verilenler: " + String.join(", ", allowed)));
             return 0;
@@ -312,13 +308,8 @@ public final class NovaTikTokBox implements ModInitializer {
                 build(world, box);
             }
             case "prison" -> jailNearest(world, box);
-            case "tnt" -> spawnTnt(world, box, sender, 1);
-            case "supertnt" -> spawnTnt(world, box, sender, 3);
-            case "weaktnt" -> placeFakeTnt(world, box);
-            case "faketnt" -> placeFakeTnt(world, box);
-            case "lightning" -> world.spawnParticles(net.minecraft.particle.ParticleTypes.ELECTRIC_SPARK,
-                    box.minX + box.width / 2.0, box.minY + box.height, box.minZ + box.width / 2.0,
-                    36, 0.7, 0.4, 0.7, 0.08);
+            case "burst" -> visualBurst(world, box, sender, 36);
+            case "sparkburst" -> visualBurst(world, box, sender, 72);
             case "rainbow" -> {
                 box.layers[0] = Blocks.RED_WOOL.getDefaultState();
                 box.layers[1] = Blocks.YELLOW_WOOL.getDefaultState();
@@ -329,22 +320,12 @@ public final class NovaTikTokBox implements ModInitializer {
         }
     }
 
-    private static void spawnTnt(ServerWorld world, BoxData box, String sender, int count) {
+    private static void visualBurst(ServerWorld world, BoxData box, String sender, int count) {
         double x = box.minX + box.width / 2.0 + 0.5;
         double y = box.minY + box.height + 1.0;
         double z = box.minZ + box.width / 2.0 + 0.5;
-        for (int i = 0; i < count; i++) {
-            TntEntity tnt = new TntEntity(world, x + (i - (count - 1) / 2.0) * 1.4, y, z, null);
-            tnt.setCustomName(Text.literal(sender));
-            tnt.setCustomNameVisible(true);
-            world.spawnEntity(tnt);
-        }
-        world.getPlayers().forEach(p -> p.sendMessage(Text.literal("§c[TikTok] §f" + sender + " §7TNT etkinliği gönderdi!"), false));
-    }
-
-    private static void placeFakeTnt(ServerWorld world, BoxData box) {
-        BlockPos p = new BlockPos(box.minX + box.width / 2, box.minY + box.height, box.minZ + box.width / 2);
-        world.setBlockState(p, Blocks.TNT.getDefaultState(), Block.NOTIFY_ALL);
+        world.spawnParticles(net.minecraft.particle.ParticleTypes.END_ROD, x, y, z, count, 0.8, 0.7, 0.8, 0.08);
+        world.getPlayers().forEach(p -> p.sendMessage(Text.literal("§d[TikTok] §f" + sender + " §7görsel efekt etkinliği gönderdi!"), false));
     }
 
     private static void jailNearest(ServerWorld world, BoxData box) {
@@ -371,7 +352,7 @@ public final class NovaTikTokBox implements ModInitializer {
     }
 
     private static int help(ServerCommandSource source) {
-        source.sendFeedback(() -> Text.literal("§bNOVA TikTok Box komutları: /novabox create 9 9, layer <1-3> <blok>, wall/floor/ceiling <blok>, fill, clear, delete, reset, status, autoreplace, bind <olay> <eylem>, connect, disconnect, leaderboard, tnt, supertnt, weaktnt, faketnt, lightning, rainbow, jail, tp."), false);
+        source.sendFeedback(() -> Text.literal("§bNOVA TikTok Box komutları: /novabox create 9 9, layer <1-3> <blok>, wall/floor/ceiling <blok>, fill, clear, delete, reset, status, autoreplace, bind <olay> <eylem>, connect, disconnect, leaderboard, burst, sparkburst, rainbow, jail, tp."), false);
         return 1;
     }
 
