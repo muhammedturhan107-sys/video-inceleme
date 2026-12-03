@@ -4,6 +4,7 @@ import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.command.argument.BlockStateArgumentType;
@@ -119,7 +120,7 @@ public final class NovaTikTokBox implements ModInitializer {
                         int layer = Math.min(2, ((y - 1) * 3) / innerHeight);
                         state = box.layers[layer];
                     }
-                    world.setBlockState(new BlockPos(box.minX + x, box.minY + y, box.minZ + z), state, World setBlockStateFlags.NOTIFY_ALL);
+                    world.setBlockState(new BlockPos(box.minX + x, box.minY + y, box.minZ + z), state, Block.NOTIFY_ALL);
                 }
             }
         }
