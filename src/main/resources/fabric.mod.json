@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "nova_tiktok_box",
+  "version": "${version}",
+  "name": "NOVA TikTok Box",
+  "description": "Three-layer configurable block box and TikFinity command integration helpers.",
+  "authors": ["NOVA"],
+  "license": "MIT",
+  "environment": "server",
+  "entrypoints": { "main": ["tr.nova.tiktokbox.NovaTikTokBox"] },
+  "depends": {
+    "fabricloader": ">=0.16.10",
+    "minecraft": "~1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
