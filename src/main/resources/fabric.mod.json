@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "nova_tiktok_box",
+  "version": "${version}",
+  "name": "NOVA TikTok Box",
+  "description": "TikFinity command-driven three-layer box system for Minecraft Java 1.21.4.",
+  "authors": ["NOVA"],
+  "contact": {
+    "sources": "https://github.com/muhammedturhan107-sys/video-inceleme"
+  },
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["tr.nova.tiktokbox.NovaTikTokBox"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.10",
+    "minecraft": "1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
