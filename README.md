@@ -68,16 +68,18 @@ Desteklenen eylemler: `layer1`, `layer2`, `layer3`, `fill`, `reset`, `prison`, `
 
 ```text
 /novabox bind follow rainbow
-/novabox bind gift:rose sparkburst
+/novabox bind "gift:rose" sparkburst
+/novabox bind "giftid:5655" layer1
 /novabox bind share layer1
 ```
 
-Hediye eşlemesi `gift:<hediye-adı>` biçimindedir. Eşleme anahtarları küçük harfe çevrilir. Mod varsayılan olarak TikFinity WebSocket Events API adresi `ws://127.0.0.1:21213/` üzerinden gelen `event` ve `data` JSON alanlarını dinler.
+Hediye eşlemesi `gift:<hediye-adı>` veya `giftid:<hediye-id>` biçimindedir. İki nokta üst üste içeren olay adı komutta tırnak içine alınmalıdır. Eşleme anahtarları küçük harfe çevrilir. Mod varsayılan olarak TikFinity Desktop'ın yerel Events WebSocket adresi `ws://127.0.0.1:21213/` üzerinden gelen `event` ve `data` JSON alanlarını dinler. Gerçek yayın hediyeleri, Kürşat Abi'nin kendi hesabında çalışan TikFinity tarafından bu yerel akışa aktarılır. Mod hediye adını/ID'sini ve `repeatCount` benzeri adet alanlarını okuyarak sayaçta miktarı artırır ve eşleşen oyun efektini çalıştırır.
 
 Ayarlar `config/nova-tiktok-box.json` dosyasına kaydedilir. Olay eşlemeleri `bindings` alanında tutulur.
 
 ## Mevcut sınırlamalar
 - Takipçi/hediye sayaçları sunucu belleğinde tutulur; sunucu yeniden başlatıldığında sıfırlanır.
+- Hediye olayları gerçek TikFinity Events WebSocket akışından gelir; TikFinity'nin çalışması, doğru yayın/olay ayarları ve payload alanlarının sürümüyle uyumlu olması gerekir. Mod kendi başına TikTok'a giriş yapmaz.
 - Mevcut `burst` ve `sparkburst` eylemleri parçacık/görsel efekt üretir; TNT oluşturmaz veya patlatmaz.
 - Hapishane eylemi mevcut kodda süreli değildir; cam kafes oluşturur.
 - Üst bilgi ekranları, videodaki tam oyun akışı, hediye başına özel TNT modelleri ve TikOyun komutlarıyla birebir uyumluluk henüz mevcut kaynak kodda uygulanmış değildir.
