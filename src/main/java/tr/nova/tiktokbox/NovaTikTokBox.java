@@ -96,7 +96,7 @@ public final class NovaTikTokBox implements ModInitializer {
             root.then(CommandManager.literal("rock").executes(ctx -> setLayer(ctx.getSource(), 1, Blocks.STONE.getDefaultState())));
 
             root.then(CommandManager.literal("bind")
-                    .then(CommandManager.argument("event", StringArgumentType.word())
+                    .then(CommandManager.argument("event", StringArgumentType.string())
                     .then(CommandManager.argument("action", StringArgumentType.word())
                     .executes(ctx -> bind(ctx.getSource(),
                             StringArgumentType.getString(ctx, "event"),
@@ -352,7 +352,7 @@ public final class NovaTikTokBox implements ModInitializer {
     }
 
     private static int help(ServerCommandSource source) {
-        source.sendFeedback(() -> Text.literal("§bNOVA TikTok Box komutları: /novabox create 9 9, layer <1-3> <blok>, wall/floor/ceiling <blok>, fill, clear, delete, reset, status, autoreplace, bind <olay> <eylem>, connect, disconnect, leaderboard, burst, sparkburst, rainbow, jail, tp."), false);
+        source.sendFeedback(() -> Text.literal("§bNOVA TikTok Box komutları: /novabox create 9 9, layer <1-3> <blok>, wall/floor/ceiling <blok>, fill, clear, delete, reset, status, autoreplace, bind "gift:Rose" sparkburst, connect, disconnect, leaderboard, burst, sparkburst, rainbow, jail, tp."), false);
         return 1;
     }
 
@@ -433,29 +433,56 @@ public final class NovaTikTokBox implements ModInitializer {
         try {
             JsonObject root = JsonParser.parseString(message).getAsJsonObject();
             if (!root.has("event") || !root.has("data") || !root.get("data").isJsonObject()) return;
+
             String event = root.get("event").getAsString().toLowerCase();
             JsonObject data = root.getAsJsonObject("data");
             String sender = first(data, "nickname", "uniqueId", "userName", "username", "sender", "userId");
             String gift = first(data, "giftName", "gift_name", "name");
+            String giftId = first(data, "giftId", "gift_id", "id");
             if (sender.isBlank()) sender = "TikTok";
+
+            boolean giftEvent = event.equals("gift") || event.equals("gift_received") || event.equals("giftreceived");
+            int quantity = Math.max(1, number(data, "repeatCount", "repeat_count", "giftCount", "gift_count", "count"));
             if (event.equals("follow")) FOLLOWERS.merge(sender, 1, Integer::sum);
-            if (event.equals("gift")) GIFTERS.merge(sender, 1, Integer::sum);
+            if (giftEvent) GIFTERS.merge(sender, quantity, Integer::sum);
+
             String action = EVENT_BINDINGS.get(event);
-            if (event.equals("gift") && !gift.isBlank()) action = EVENT_BINDINGS.getOrDefault("gift:" + gift.toLowerCase(), action);
-            if (action == null) return;
+            if (giftEvent) {
+                if (!gift.isBlank()) action = EVENT_BINDINGS.getOrDefault("gift:" + gift.toLowerCase(), action);
+                if (!giftId.isBlank()) action = EVENT_BINDINGS.getOrDefault("giftid:" + giftId.toLowerCase(), action);
+            }
+
             String finalSender = sender;
             String finalEvent = event;
             String finalAction = action;
+            String giftLabel = giftEvent
+                    ? " §e" + quantity + "x " + (gift.isBlank() ? "hediye" : gift)
+                    : "";
             for (ServerWorld world : server.getWorlds()) {
                 BoxData box = BOXES.get(key(world));
-                if (box != null) {
-                    applyAction(world, box, finalAction, finalSender);
-                    world.getPlayers().forEach(p -> p.sendMessage(Text.literal("§d[TikTok] §f" + finalSender + " §7→ " + finalEvent + " §8(" + finalAction + ")"), false));
-                }
+                if (box == null) continue;
+                if (finalAction != null) applyAction(world, box, finalAction, finalSender);
+                String result = finalAction == null ? "olay alındı" : finalAction;
+                world.getPlayers().forEach(p -> p.sendMessage(
+                        Text.literal("§d[TikTok] §f" + finalSender + giftLabel + " §7→ " + finalEvent + " §8(" + result + ")"), false));
             }
         } catch (Exception ignored) {
             // Ignore malformed or unexpected TikFinity packets without stopping the game server.
         }
+    }
+
+    private static int number(JsonObject data, String... keys) {
+        for (String key : keys) {
+            if (!data.has(key) || data.get(key).isJsonNull()) continue;
+            try {
+                return Math.max(1, data.get(key).getAsInt());
+            } catch (Exception ignored) {
+                try {
+                    return Math.max(1, Integer.parseInt(data.get(key).getAsString()));
+                } catch (Exception ignoredAgain) { }
+            }
+        }
+        return 1;
     }
 
     private static String first(JsonObject data, String... keys) {
