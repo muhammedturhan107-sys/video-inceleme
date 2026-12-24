@@ -352,7 +352,7 @@ public final class NovaTikTokBox implements ModInitializer {
     }
 
     private static int help(ServerCommandSource source) {
-        source.sendFeedback(() -> Text.literal("§bNOVA TikTok Box komutları: /novabox create 9 9, layer <1-3> <blok>, wall/floor/ceiling <blok>, fill, clear, delete, reset, status, autoreplace, bind "gift:Rose" sparkburst, connect, disconnect, leaderboard, burst, sparkburst, rainbow, jail, tp."), false);
+        source.sendFeedback(() -> Text.literal("§bNOVA TikTok Box komutları: /novabox create 9 9, layer <1-3> <blok>, wall/floor/ceiling <blok>, fill, clear, delete, reset, status, autoreplace, bind <olay> <eylem>, connect, disconnect, leaderboard, burst, sparkburst, rainbow, jail, tp."), false);
         return 1;
     }
 
